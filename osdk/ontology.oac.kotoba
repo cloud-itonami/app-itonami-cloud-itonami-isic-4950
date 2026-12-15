@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-4950
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.pipelinetransportisic4950.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-4950")
+  (:iri-base "https://itonami.cloud/ns/pipeline-transport-isic-4950#")
+
+  (class :pipeline-transport-isic-4950/BatchIntake
+    (:extends [:kotoba/Resource])
+    (:implements [:pipeline-transport-isic-4950/DomainGovernedArtifact])
+    (:primary-key :pipeline-transport-isic-4950/entityId)
+    (:required [:pipeline-transport-isic-4950/entityId :pipeline-transport-isic-4950/batchId :pipeline-transport-isic-4950/originTerminal :pipeline-transport-isic-4950/cargoVolume :pipeline-transport-isic-4950/intakeTimestamp :pipeline-transport-isic-4950/isSealed])
+    (:invariant "No DispatchBatch may be created unless its linked IntegrityAssessment reports isCompliant=true and pressureRangeMin <= linePressure <= press")
+    (:meaning "Supervises all pipeline-integrity assessments and enforces two-sided pressure-range compliance before dispatch."))
+
+  (class :pipeline-transport-isic-4950/IntegrityAssessment
+    (:extends [:kotoba/Resource])
+    (:implements [:pipeline-transport-isic-4950/DomainGovernedArtifact])
+    (:primary-key :pipeline-transport-isic-4950/entityId)
+    (:required [:pipeline-transport-isic-4950/entityId :pipeline-transport-isic-4950/assessmentId :pipeline-transport-isic-4950/jurisdictionCode :pipeline-transport-isic-4950/pressureRangeMin :pipeline-transport-isic-4950/pressureRangeMax :pipeline-transport-isic-4950/assessmentTimestamp :pipeline-transport-isic-4950/isCompliant])
+    (:invariant "Every CustodyLedgerEntry must have isVerified=true and its volumeTransferred must be non-negative; entries are immutable once written.")
+    (:meaning "Maintains an append-only, cryptographically verifiable record of custody transfers across the pipeline network."))
+
+  (class :pipeline-transport-isic-4950/DispatchBatch
+    (:extends [:kotoba/Resource])
+    (:implements [:pipeline-transport-isic-4950/DomainGovernedArtifact])
+    (:primary-key :pipeline-transport-isic-4950/entityId)
+    (:required [:pipeline-transport-isic-4950/entityId :pipeline-transport-isic-4950/dispatchId :pipeline-transport-isic-4950/linePressure :pipeline-transport-isic-4950/dispatchTimestamp :pipeline-transport-isic-4950/destinationTerminal :pipeline-transport-isic-4950/isInTransit])
+    (:invariant "A DeliverySettlement is only marked isReconciled=true when deliveredVolume equals the cargoVolume of its source BatchIntake within a toleran")
+    (:meaning "Compares intake volume against delivered volume to detect losses or discrepancies in the pipeline transport chain."))
+
+  (class :pipeline-transport-isic-4950/DeliverySettlement
+    (:extends [:kotoba/Resource])
+    (:implements [:pipeline-transport-isic-4950/DomainGovernedArtifact])
+    (:primary-key :pipeline-transport-isic-4950/entityId)
+    (:required [:pipeline-transport-isic-4950/entityId :pipeline-transport-isic-4950/settlementId :pipeline-transport-isic-4950/deliveredVolume :pipeline-transport-isic-4950/settlementTimestamp :pipeline-transport-isic-4950/custodyAccountRef :pipeline-transport-isic-4950/isReconciled])
+    (:invariant "Every IntegrityAssessment.jurisdictionCode must match the jurisdictionCode of the linked PipelineSegment; orphaned assessments are rejected.")
+    (:meaning "Ensures each pipeline segment is bonded to its governing jurisdictional authority and that assessments reference valid jurisdiction codes."))
+
+  (class :pipeline-transport-isic-4950/PipelineSegment
+    (:extends [:kotoba/Resource])
+    (:implements [:pipeline-transport-isic-4950/DomainGovernedArtifact])
+    (:primary-key :pipeline-transport-isic-4950/entityId)
+    (:required [:pipeline-transport-isic-4950/entityId :pipeline-transport-isic-4950/segmentId :pipeline-transport-isic-4950/segmentLength :pipeline-transport-isic-4950/maxPressure :pipeline-transport-isic-4950/lastInspection :pipeline-transport-isic-4950/isOperational])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A physical segment of the pressurized pipeline line under regulatory jurisdiction."))
+
+  (class :pipeline-transport-isic-4950/CustodyLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:pipeline-transport-isic-4950/DomainGovernedArtifact])
+    (:primary-key :pipeline-transport-isic-4950/entityId)
+    (:required [:pipeline-transport-isic-4950/entityId :pipeline-transport-isic-4950/ledgerEntryId :pipeline-transport-isic-4950/transferTimestamp :pipeline-transport-isic-4950/volumeTransferred :pipeline-transport-isic-4950/operatorId :pipeline-transport-isic-4950/isVerified])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable audit-ledger entry tracking custody transfer of pipeline cargo."))
+
+  (relation :pipeline-transport-isic-4950/intakeAssessment
+    (:from :pipeline-transport-isic-4950/BatchIntake)
+    (:to :pipeline-transport-isic-4950/IntegrityAssessment)
+    (:foreign-key :pipeline-transport-isic-4950/entityId))
+
+  (relation :pipeline-transport-isic-4950/assessmentDispatch
+    (:from :pipeline-transport-isic-4950/IntegrityAssessment)
+    (:to :pipeline-transport-isic-4950/DispatchBatch)
+    (:foreign-key :pipeline-transport-isic-4950/entityId))
+
+  (relation :pipeline-transport-isic-4950/dispatchSettlement
+    (:from :pipeline-transport-isic-4950/DispatchBatch)
+    (:to :pipeline-transport-isic-4950/DeliverySettlement)
+    (:foreign-key :pipeline-transport-isic-4950/entityId))
+
+  (relation :pipeline-transport-isic-4950/segmentAssessment
+    (:from :pipeline-transport-isic-4950/PipelineSegment)
+    (:to :pipeline-transport-isic-4950/IntegrityAssessment)
+    (:foreign-key :pipeline-transport-isic-4950/entityId))
+
+  (relation :pipeline-transport-isic-4950/settlementLedger
+    (:from :pipeline-transport-isic-4950/DeliverySettlement)
+    (:to :pipeline-transport-isic-4950/CustodyLedgerEntry)
+    (:foreign-key :pipeline-transport-isic-4950/entityId))
+
+  (action :pipeline-transport-isic-4950/register-batch-intake
+    (:target :pipeline-transport-isic-4950/BatchIntake)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new cargo batch at the origin terminal for pipeline transport."))
+
+  (action :pipeline-transport-isic-4950/run-integrity-assessment
+    (:target :pipeline-transport-isic-4950/IntegrityAssessment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Executes a per-jurisdiction pipeline-integrity and custody-accounting assessment."))
+
+  (action :pipeline-transport-isic-4950/dispatch-pressurized-batch
+    (:target :pipeline-transport-isic-4950/DispatchBatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Dispatches an assessed batch into the pressurized pipeline line."))
+
+  (action :pipeline-transport-isic-4950/settle-delivery
+    (:target :pipeline-transport-isic-4950/DeliverySettlement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Finalizes delivery settlement at the destination terminal with volume reconciliation."))
+
+  (action :pipeline-transport-isic-4950/record-custody-transfer
+    (:target :pipeline-transport-isic-4950/CustodyLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable custody-transfer entry to the audit ledger."))
+
+  (action :pipeline-transport-isic-4950/inspect-pipeline-segment
+    (:target :pipeline-transport-isic-4950/PipelineSegment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a physical inspection of a pipeline segment and updates operational status."))
+
+)
