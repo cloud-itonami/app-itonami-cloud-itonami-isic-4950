@@ -1,6 +1,3 @@
-export { dispatchPressurizedBatch } from './actions/dispatchPressurizedBatch.js';
-export { inspectPipelineSegment } from './actions/inspectPipelineSegment.js';
-export { recordCustodyTransfer } from './actions/recordCustodyTransfer.js';
-export { registerBatchIntake } from './actions/registerBatchIntake.js';
-export { runIntegrityAssessment } from './actions/runIntegrityAssessment.js';
-export { settleDelivery } from './actions/settleDelivery.js';
+export { confirmTaxonomyScheme } from './actions/confirmTaxonomyScheme.js';
+export { recordCrosswalkEdge } from './actions/recordCrosswalkEdge.js';
+export { registerConceptNode } from './actions/registerConceptNode.js';
