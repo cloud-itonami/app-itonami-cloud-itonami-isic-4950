@@ -1,9 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { BatchIntake } from './BatchIntake.js';
-import type { DispatchBatch } from './DispatchBatch.js';
-import type { PipelineSegment } from './PipelineSegment.js';
+import type { Isic4950ConceptNode } from './Isic4950ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,41 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace IntegrityAssessment {
+export namespace Isic4950CrosswalkEdge {
   export type PropertyKeys =
-    | 'assessmentId'
-    | 'assessmentTimestamp'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCompliant'
-    | 'jurisdictionCode'
-    | 'pressureRangeMax'
-    | 'pressureRangeMin'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly dispatches: DispatchBatch.ObjectSet;
-    readonly intakeBatch: $SingleLinkAccessor<BatchIntake>;
-    readonly segment: $SingleLinkAccessor<PipelineSegment>;
+    readonly sourceConcept: $SingleLinkAccessor<Isic4950ConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssessmentId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly assessmentId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AssessmentTimestamp'
+     *   display name: 'ConceptNodeId'
      */
-    readonly assessmentTimestamp: $PropType['timestamp'] | undefined;
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -61,15 +58,15 @@ export namespace IntegrityAssessment {
     /**
      *   property status: active
      *
-     *   display name: 'EgressPermitted'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly egressPermitted: $PropType['boolean'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EgressPermitted'
      */
-    readonly entityId: $PropType['string'];
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -85,27 +82,33 @@ export namespace IntegrityAssessment {
     /**
      *   property status: active
      *
-     *   display name: 'IsCompliant'
+     *   display name: 'MappingRelation'
      */
-    readonly isCompliant: $PropType['boolean'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'JurisdictionCode'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly jurisdictionCode: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PressureRangeMax'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly pressureRangeMax: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PressureRangeMin'
+     *   display name: 'TargetConceptCode'
      */
-    readonly pressureRangeMin: $PropType['double'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,35 +124,35 @@ export namespace IntegrityAssessment {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<IntegrityAssessment, IntegrityAssessment.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic4950CrosswalkEdge, Isic4950CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof IntegrityAssessment.Props = keyof IntegrityAssessment.Props,
-  > = $Osdk.Instance<IntegrityAssessment, OPTIONS, K>;
+    K extends keyof Isic4950CrosswalkEdge.Props = keyof Isic4950CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isic4950CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof IntegrityAssessment.Props = keyof IntegrityAssessment.Props,
+    K extends keyof Isic4950CrosswalkEdge.Props = keyof Isic4950CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface IntegrityAssessment extends $ObjectTypeDefinition {
+export interface Isic4950CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'IntegrityAssessment';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic4950CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: IntegrityAssessment.ObjectSet;
-    props: IntegrityAssessment.Props;
-    linksType: IntegrityAssessment.Links;
-    strictProps: IntegrityAssessment.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'IntegrityAssessment';
-    description: 'Per-jurisdiction regulatory assessment of pipeline integrity, custody accounting, and bonding-grounding compliance.';
-    displayName: 'Pipeline Integrity Assessment';
+    objectSet: Isic4950CrosswalkEdge.ObjectSet;
+    props: Isic4950CrosswalkEdge.Props;
+    linksType: Isic4950CrosswalkEdge.Links;
+    strictProps: Isic4950CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isic4950CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISIC-4950 concepts to external registries.';
+    displayName: 'ISIC-4950 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -157,32 +160,30 @@ export interface IntegrityAssessment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      dispatches: $ObjectMetadata.Link<DispatchBatch, true>;
-      intakeBatch: $ObjectMetadata.Link<BatchIntake, false>;
-      segment: $ObjectMetadata.Link<PipelineSegment, false>;
+      sourceConcept: $ObjectMetadata.Link<Isic4950ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AssessmentId'
+       *   display name: 'CanonicalTargetId'
        */
-      assessmentId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AssessmentTimestamp'
+       *   display name: 'ConceptNodeId'
        */
-      assessmentTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,15 +193,15 @@ export interface IntegrityAssessment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EgressPermitted'
+       *   display name: 'CrosswalkEdgeId'
        */
-      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EgressPermitted'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,27 +217,33 @@ export interface IntegrityAssessment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCompliant'
+       *   display name: 'MappingRelation'
        */
-      isCompliant: $PropertyDef<'boolean', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'JurisdictionCode'
+       *   display name: 'OntologyVerificationState'
        */
-      jurisdictionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PressureRangeMax'
+       *   display name: 'RepositoryAnchorId'
        */
-      pressureRangeMax: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PressureRangeMin'
+       *   display name: 'TargetConceptCode'
        */
-      pressureRangeMin: $PropertyDef<'double', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -250,21 +257,21 @@ export interface IntegrityAssessment extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.IntegrityAssessment';
+    rid: 'ri.Isic4950CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const IntegrityAssessment = {
+export const Isic4950CrosswalkEdge = {
   type: 'object',
-  apiName: 'IntegrityAssessment',
+  apiName: 'Isic4950CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.IntegrityAssessment',
+    rid: 'ri.Isic4950CrosswalkEdge',
   },
-} satisfies IntegrityAssessment & { internalDoNotUseMetadata: { rid: string } } as IntegrityAssessment;
+} satisfies Isic4950CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isic4950CrosswalkEdge;
